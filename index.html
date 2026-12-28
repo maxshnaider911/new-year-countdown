@@ -6,39 +6,66 @@
 <meta name="theme-color" content="#100906">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Камин</title>
+<title>Камин — Новый год</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#100906;color:#fff}
-body{font-family:system-ui,sans-serif;overflow:hidden}
-.scene{position:relative;width:100%;height:100dvh;background:#100906}
-.video{position:absolute;inset:0;overflow:hidden}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0002,transparent 25%,transparent 75%,#0003)}
-.controls{position:absolute;z-index:2;right:16px;bottom:max(16px,env(safe-area-inset-bottom))}
-button{border:1px solid #ffffff50;background:#0007;color:#fff;border-radius:22px;padding:10px 15px;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
-@media(max-width:600px){.controls{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+.scene{position:relative;width:100%;height:100dvh;min-height:100%;overflow:hidden;background:#100906;isolation:isolate}
+.video{position:absolute;inset:0;overflow:hidden;background:#100906;z-index:-1}
+iframe{position:absolute;width:max(100vw,177.78vh);height:max(100vh,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%);border:0;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0005,transparent 28%,transparent 68%,#0005),radial-gradient(ellipse at center,transparent 35%,#0005)}
+.clock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,900px);text-align:center;text-shadow:0 2px 16px #000,0 0 34px #000;pointer-events:none}
+.heading{font-size:clamp(13px,2.4vw,23px);font-weight:550;letter-spacing:.28em;margin-bottom:clamp(18px,4vh,36px)}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px);font-size:clamp(42px,11vw,120px);font-weight:650;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.055em}
+.unit{font-size:clamp(9px,1.5vw,14px);letter-spacing:.2em;margin-top:12px;font-weight:600}
+.controls{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:3}
+button{border:1px solid #ffffff55;background:#0007;color:#fff;border-radius:22px;padding:10px 15px;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+@media(max-width:600px){.clock{width:94vw}.numbers{font-size:clamp(42px,13vw,76px);gap:4px}.heading{letter-spacing:.18em}.unit{font-size:9px;margin-top:9px}.controls{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
-<main class="scene">
-  <div class="video">
+<main class="scene" id="scene">
+  <div class="video" aria-hidden="true">
     <iframe
-      src="https://www.youtube-nocookie.com/embed/Ux8xAuQBdkk?autoplay=1&mute=1&controls=0&loop=1&playlist=Ux8xAuQBdkk&rel=0&playsinline=1"
-      title="Real 4K fireplace ambience"
+      src="https://www.youtube-nocookie.com/embed/mPoW7iEitPE?autoplay=1&mute=1&controls=0&loop=1&playlist=mPoW7iEitPE&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1"
+      title="Камин — видеофоновое оформление"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen>
+      referrerpolicy="strict-origin-when-cross-origin">
     </iframe>
   </div>
   <div class="shade"></div>
+  <section class="clock" aria-label="Обратный отсчёт до Нового года">
+    <div class="heading" id="heading">ДО НОВОГО ГОДА</div>
+    <div class="numbers">
+      <div><div id="hours">00</div><div class="unit">ЧАСОВ</div></div>
+      <div><div id="minutes">00</div><div class="unit">МИНУТ</div></div>
+      <div><div id="seconds">00</div><div class="unit">СЕКУНД</div></div>
+    </div>
+  </section>
   <div class="controls"><button id="full">⛶ На весь экран</button></div>
 </main>
 <script>
-document.getElementById('full').addEventListener('click',async()=>{
+const $=id=>document.getElementById(id);
+function tick(){
+  const now=new Date();
+  const nextYear=now.getFullYear()+1;
+  const target=new Date(nextYear,0,1,0,0,0,0);
+  const totalSeconds=Math.max(0,Math.floor((target-now)/1000));
+  const hours=Math.floor(totalSeconds/3600);
+  const minutes=Math.floor(totalSeconds/60)%60;
+  const seconds=totalSeconds%60;
+  $('heading').textContent='ДО НОВОГО ГОДА '+nextYear;
+  $('hours').textContent=String(hours).padStart(2,'0');
+  $('minutes').textContent=String(minutes).padStart(2,'0');
+  $('seconds').textContent=String(seconds).padStart(2,'0');
+}
+tick();
+setInterval(tick,250);
+$('full').addEventListener('click',async()=>{
   try{
     if(document.fullscreenElement) await document.exitFullscreen();
-    else await document.querySelector('.scene').requestFullscreen();
+    else await $('scene').requestFullscreen();
   }catch{}
 });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
